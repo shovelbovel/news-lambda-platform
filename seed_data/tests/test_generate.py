@@ -45,6 +45,11 @@ def test_generates_some_invalid_records_for_dq_demo(tmp_path: Path) -> None:
         if not r["raw_title"] or not r["raw_content"] or not r["raw_date_text"]
     )
     assert 5 <= invalid_count <= 20  # between 2.5% and 10% (loose bound)
+    # Invalid markers must be empty strings, not None — Bronze schema requires str.
+    for r in records:
+        assert isinstance(r["raw_title"], str)
+        assert isinstance(r["raw_content"], str)
+        assert isinstance(r["raw_date_text"], str)
 
 
 def test_written_files_are_valid_json(tmp_path: Path) -> None:

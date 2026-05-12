@@ -11,7 +11,6 @@ import os
 import random
 import sys
 import uuid
-from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TypedDict
@@ -115,7 +114,7 @@ def generate_articles(
     rng = random.Random(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
     records: list[ArticleRecord] = []
-    for i in range(count):
+    for _ in range(count):
         force_invalid = rng.random() < invalid_fraction
         rec = _make_record(rng, force_invalid=force_invalid)
         records.append(rec)
