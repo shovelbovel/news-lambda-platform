@@ -126,3 +126,27 @@ services:
       "
     networks: [platform]
     restart: "no"
+
+  scraper-hespress:
+    build:
+      context: .
+      dockerfile: scrapers/hespress/Dockerfile
+    image: news-platform/scraper-hespress:latest
+    container_name: scraper-hespress
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER: ${KAFKA_BROKER}
+      KAFKA_TOPIC_ARTICLES_RAW: ${KAFKA_TOPIC_ARTICLES_RAW}
+      SCRAPE_RATE_LIMIT_RPS: ${SCRAPE_RATE_LIMIT_RPS}
+      SCRAPE_USER_AGENT: ${SCRAPE_USER_AGENT}
+    ports:
+      - "8001:80"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    mem_limit: 256m
+    networks: [platform]
