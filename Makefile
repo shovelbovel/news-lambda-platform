@@ -37,5 +37,14 @@ doctor:
 	@echo "(Need: >= 12 GB RAM allocated to Docker, >= 4 CPUs)"
 
 seed:
-	python seed_data/_generate.py --count 200 --out seed_data/articles
-	python seed_data/_generate.py --upload-only --src seed_data/articles
+	@if [ ! -d seed_data/articles ] || [ -z "$$(ls -A seed_data/articles 2>/dev/null)" ]; then \
+		echo "Generating seed articles..."; \
+		python seed_data/_generate.py --count 200 --out seed_data/articles --seed 42; \
+	fi
+	@echo "Uploading to MinIO..."
+	@MINIO_ENDPOINT=http://localhost:9000 \
+	 MINIO_ROOT_USER=$$(grep ^MINIO_ROOT_USER .env | cut -d= -f2) \
+	 MINIO_ROOT_PASSWORD=$$(grep ^MINIO_ROOT_PASSWORD .env | cut -d= -f2) \
+	 MINIO_BUCKET_BRONZE=$$(grep ^MINIO_BUCKET_BRONZE .env | cut -d= -f2) \
+	 python seed_data/_generate.py --upload-only --src seed_data/articles
+	@echo "Seed complete."
