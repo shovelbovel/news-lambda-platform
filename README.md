@@ -3,21 +3,40 @@
 A Lambda-architecture pipeline scraping Hespress (FR) and BBC News (EN), processing
 articles through a Medallion lake (Bronze/Silver/Gold) and visualizing trends.
 
-## Quick start
+Design: [docs/superpowers/specs/2026-05-12-news-platform-design.md](docs/superpowers/specs/2026-05-12-news-platform-design.md)
+
+## Quick start (Phase 1 — ingestion only)
 
 ```bash
 cp .env.example .env
-make up
-make seed
+make up        # boots minio, postgres, kafka, zookeeper, both scrapers, stream-writer
+make seed      # uploads 200 synthetic articles to MinIO bronze
 ```
 
-Then open:
-- Superset (dashboards): http://localhost:8088
-- MinIO console: http://localhost:9001
-- NiFi: https://localhost:8443/nifi
+Open:
+- MinIO console: http://localhost:9001  (admin / from `.env`)
+- Scraper-Hespress health: http://localhost:8001/health
+- Scraper-BBC health: http://localhost:8002/health
 
-Full docs in [docs/](docs/).
+Trigger a live scrape manually (until NiFi is in place):
+```bash
+curl -X POST http://localhost:8001/scrape
+curl -X POST http://localhost:8002/scrape
+```
 
-## Current status
+## Verifying the ingestion path
 
-Phase 1 (Ingestion) — in progress. Phase 2 (Processing) and Phase 3 (Viz) to follow.
+After `make up && make seed`:
+1. Browse MinIO `bronze` bucket → expect ~200 JSON files under `streaming/source=*/dt=*/`.
+2. Run `make smoke` → expect `1 passed`.
+
+## Roadmap
+
+- **Phase 1 (current):** Ingestion — MinIO, Postgres, Kafka, scrapers, stream-writer, seed.
+- **Phase 2 (next):** Processing & Quality — Spark, Bronze→Silver→Gold, Great Expectations, Gold→Postgres.
+- **Phase 3 (last):** Orchestration & Viz — NiFi flows, Superset dashboards, full docs (catalog, lineage, runbook), final smoke.
+
+## Tear down
+
+- `make down` — stop services, keep data.
+- `make clean` — **destructive**: removes all volumes.
