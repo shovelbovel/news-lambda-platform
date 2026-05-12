@@ -150,3 +150,27 @@ services:
       retries: 3
     mem_limit: 256m
     networks: [platform]
+
+  scraper-bbc:
+    build:
+      context: .
+      dockerfile: scrapers/bbc/Dockerfile
+    image: news-platform/scraper-bbc:latest
+    container_name: scraper-bbc
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER: ${KAFKA_BROKER}
+      KAFKA_TOPIC_ARTICLES_RAW: ${KAFKA_TOPIC_ARTICLES_RAW}
+      SCRAPE_RATE_LIMIT_RPS: ${SCRAPE_RATE_LIMIT_RPS}
+      SCRAPE_USER_AGENT: ${SCRAPE_USER_AGENT}
+    ports:
+      - "8002:80"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    mem_limit: 256m
+    networks: [platform]
