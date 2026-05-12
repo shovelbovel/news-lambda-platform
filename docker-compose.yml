@@ -174,3 +174,27 @@ services:
       retries: 3
     mem_limit: 256m
     networks: [platform]
+
+  stream-writer:
+    build:
+      context: .
+      dockerfile: stream_writer/Dockerfile
+    image: news-platform/stream-writer:latest
+    container_name: stream-writer
+    depends_on:
+      kafka:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BROKER: ${KAFKA_BROKER}
+      KAFKA_TOPIC_ARTICLES_RAW: ${KAFKA_TOPIC_ARTICLES_RAW}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET_BRONZE: ${MINIO_BUCKET_BRONZE}
+    mem_limit: 384m
+    networks: [platform]
+    restart: unless-stopped
