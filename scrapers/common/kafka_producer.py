@@ -12,7 +12,7 @@ log = logging.getLogger(__name__)
 
 
 class _KafkaLike(Protocol):
-    def produce(self, *, topic: str, key: bytes, value: bytes) -> None: ...
+    def produce(self, topic: str, /, *, key: bytes, value: bytes) -> None: ...
     def flush(self, timeout: float = 10.0) -> int: ...
 
 
@@ -42,10 +42,12 @@ class ArticleProducer:
             return
         self._seen_keys.add(key)
         self._client.produce(
-            topic=self._topic,
+            self._topic,
             key=key.encode("utf-8"),
             value=json.dumps(record, ensure_ascii=False).encode("utf-8"),
         )
 
     def flush(self) -> None:
-        self._client.flush()
+        remaining = self._client.flush()
+        if remaining:
+            log.warning("flush() timed out with %d message(s) still queued", remaining)

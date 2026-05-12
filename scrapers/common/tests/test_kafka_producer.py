@@ -7,6 +7,7 @@ from scrapers.common.kafka_producer import ArticleProducer
 
 
 def test_producer_publishes_json_keyed_by_url_hash() -> None:
+    import hashlib
     fake_kafka = MagicMock()
     producer = ArticleProducer(broker="ignored", topic="articles.raw", _client=fake_kafka)
 
@@ -26,10 +27,12 @@ def test_producer_publishes_json_keyed_by_url_hash() -> None:
     producer.flush()
 
     fake_kafka.produce.assert_called_once()
-    kwargs = fake_kafka.produce.call_args.kwargs
-    assert kwargs["topic"] == "articles.raw"
-    assert kwargs["key"] is not None and len(kwargs["key"]) == 64  # sha256 hex
-    assert json.loads(kwargs["value"]) == record
+    call = fake_kafka.produce.call_args
+    # topic is now passed positionally
+    assert call.args == ("articles.raw",)
+    expected_key = hashlib.sha256(record["url"].encode("utf-8")).hexdigest().encode("utf-8")
+    assert call.kwargs["key"] == expected_key
+    assert json.loads(call.kwargs["value"]) == record
     fake_kafka.flush.assert_called_once()
 
 
