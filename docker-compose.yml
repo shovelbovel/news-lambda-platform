@@ -120,8 +120,8 @@ services:
         condition: service_healthy
     entrypoint: >
       /bin/bash -c "
-      kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic ${KAFKA_TOPIC_ARTICLES_RAW} --partitions 3 --replication-factor 1 &&
-      kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic ${KAFKA_TOPIC_PIPELINE_EVENTS} --partitions 1 --replication-factor 1 &&
+      kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic ${KAFKA_TOPIC_ARTICLES_RAW:?KAFKA_TOPIC_ARTICLES_RAW required in .env} --partitions 3 --replication-factor 1 &&
+      kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic ${KAFKA_TOPIC_PIPELINE_EVENTS:?KAFKA_TOPIC_PIPELINE_EVENTS required in .env} --partitions 1 --replication-factor 1 &&
       echo 'Topics ready.'
       "
     networks: [platform]
@@ -195,6 +195,12 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       MINIO_BUCKET_BRONZE: ${MINIO_BUCKET_BRONZE}
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f stream_writer.main > /dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     mem_limit: 384m
     networks: [platform]
     restart: unless-stopped

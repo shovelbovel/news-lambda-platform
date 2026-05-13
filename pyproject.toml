@@ -1,5 +1,5 @@
 [tool.pytest.ini_options]
-testpaths = ["scrapers", "stream_writer", "tests"]
+testpaths = ["scrapers", "stream_writer", "seed_data"]
 pythonpath = ["."]
 addopts = "-ra --strict-markers"
 markers = [

@@ -12,8 +12,8 @@ help:
 	@echo "  doctor  - check Docker resources are sufficient"
 
 up:
-	docker compose up -d
-	@echo "Waiting for services..."
+	docker compose up -d --wait
+	@echo "All services healthy."
 	@docker compose ps
 
 down:
@@ -23,7 +23,7 @@ logs:
 	docker compose logs -f --tail=50
 
 test:
-	python -m pytest -q scrapers/ stream_writer/
+	python -m pytest -q scrapers/ stream_writer/ seed_data/
 
 smoke:
 	python -m pytest -q tests/integration/
