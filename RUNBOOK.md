@@ -41,14 +41,20 @@ If any of these are missing or Docker shows < 10 GB RAM, install/upgrade before 
 
 ---
 
-## Step 1: Clone the repository
+## Step 1: Extract the project folder
+
+If you received the folder directly (not from GitHub), simply extract it to a location on your machine:
 
 ```bash
-git clone <REPO_URL>
+# Windows
+# Just unzip the folder or copy it to your preferred location
+
+# Mac/Linux
+unzip architecture.zip
 cd architecture
 ```
 
-Replace `<REPO_URL>` with the actual repository URL.
+**Already have the folder?** Skip this step and go to Step 2.
 
 ---
 
