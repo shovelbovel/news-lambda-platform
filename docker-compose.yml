@@ -74,7 +74,7 @@ services:
     networks: [platform]
 
   zookeeper:
-    image: bitnami/zookeeper:3.9
+    image: soldevelo/zookeeper:3.9
     container_name: zookeeper
     environment:
       ALLOW_ANONYMOUS_LOGIN: "yes"
@@ -89,7 +89,7 @@ services:
     networks: [platform]
 
   kafka:
-    image: bitnami/kafka:3.7
+    image: soldevelo/kafka:3.7
     container_name: kafka
     depends_on:
       zookeeper:
@@ -113,7 +113,7 @@ services:
     networks: [platform]
 
   kafka-bootstrap:
-    image: bitnami/kafka:3.7
+    image: soldevelo/kafka:3.7
     container_name: kafka-bootstrap
     depends_on:
       kafka:
